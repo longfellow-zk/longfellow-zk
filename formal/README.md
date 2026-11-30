@@ -340,6 +340,67 @@ These are ideal-oracle bounds. No numerical SHA-256-to-random-oracle
 comparison is proved; the trusted circuit, field and representation premises
 remain explicit, and so does the reader for the endpoints that take one.
 
+## Standalone V2 proof
+
+The standalone proof (`ZkProver` and `ZkVerifier`, format `LFV9`, one
+GF(2^128) participant) has its own endpoints in `LfzkV2.Standalone`, the
+one-field counterparts of the mdoc endpoints. They hold at one fixed setup
+(the trusted circuit and the statement constants are public parameters) and
+for every `Standalone.CertifiedProfile`.
+
+- **Extraction soundness.**
+  [`Standalone.Extraction.ratio_le`](lfzk-v2/LfzkV2/Standalone/Extraction.lean):
+  for every `Q` and every finite classical adaptive adversary making at most
+  `Q` distinct original SHA queries, the probability that the complete proof
+  parses and the verifier accepts while the extractor returns no witness that
+  the trusted circuit accepts at the submitted request's public bits is at
+  most
+
+  $$
+  \frac{2Q}{q-1}+\frac{\binom Q2+r+\lceil\log_2 n\rceil+3}{2^{256}},
+  \qquad q=2^{128},
+  $$
+
+  where `r` counts the transcript boundaries and `n` the columns. The
+  extractor `Standalone.Extraction.extract` takes no oracle and decodes
+  uniquely from the transcript, as the mdoc extractor does.
+  [`Standalone.RuntimeSoundness.linear_ratio_le`](lfzk-v2/LfzkV2/Standalone/RuntimeSoundness.lean)
+  is the same bound for the runtime failure event.
+- **Zero knowledge.**
+  [`Standalone.ZeroKnowledge.statClose`](lfzk-v2/LfzkV2/Standalone/ZeroKnowledge.lean)
+  compares the honest runtime prover on the witness with a witness-free
+  simulator under one shared SHA random oracle: an adaptive request chosen
+  by an observer program, both raw observer traces, and the complete proof
+  with its Merkle openings and final seal. For every finite raw window
+  containing the Merkle leaf addresses, the views are within
+  `(Q_pre+Q_post)/2^256`; `statClose_at_query_budget` gives `2^-128` for at
+  most `2^128` observer queries. Its premises are the circuit truth at every
+  reachable request, `2t-1 <= k`, `t(ceil(log2 n)+1) <= 2^32-1` and a unit
+  basis element at the packing pivot.
+- **Profiles.**
+  [`Standalone.Parameters.Rate7`](lfzk-v2/LfzkV2/Standalone/Parameters/Rate7.lean)
+  certifies the rate-1/7 catalog entries `k = 512, 768, 896, 1024, 1152,
+  1408, 1536` (`n = 7k`, `s` and `t` from `zk_tool`'s `RATE7_PROFILES`) and
+  proves the two numerical ZK premises for each. From `k = 768` on, the
+  Johnson count bounds both lists; at `k = 512` the active list uses the
+  `Hash` certificate and the binary list its own Hahn certificate.
+  `zk_tool`'s `standalone` manifest records the same cutoffs and caps;
+  `check-profiles` checks every budget exactly and `certify-hahn` binds each
+  row to its Lean certificate.
+- **Tests.**
+  [`Standalone.Tests.TaggedFormat`](lfzk-v2/LfzkV2/Standalone/Tests/TaggedFormat.lean)
+  reads the `binary_zk_comparison` transcript, nodes 0 to 9, with the
+  one-field codecs;
+  [`Standalone.Tests.EndpointStatements`](lfzk-v2/LfzkV2/Standalone/Tests/EndpointStatements.lean)
+  pins the endpoint statements and checks the extractor as
+  `Tests.EndpointStatements` does for mdoc.
+
+Compared with the mdoc endpoints, the standalone endpoints state the linear
+soundness bound only, at a fixed setup (no averaging over setup slices), and
+have no completeness, verifier-privacy or Rust-reader corollaries. The model
+boundary is the same: a trusted circuit, an ideal SHA-256 oracle, and Rust
+correspondence by review and tests.
+
 ## Assumptions and remaining correspondence obligations
 
 These are the premises and limits of the current mathematical results. A
