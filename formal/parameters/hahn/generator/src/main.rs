@@ -238,13 +238,24 @@ fn main() {
             footer,
         );
     }
-    for (name, key, w, lam) in [
-        ("Active", "MdocRate7Active", 867, 372),
-        ("Binary", "MdocRate7Binary", 865, 348),
-        ("Prime", "MdocRate7Prime", 863, 348),
+    // The mdoc joint rate-7 profile, and the one list of the standalone
+    // (one-field) rate-7 profiles that the Johnson count and the `Hash`
+    // certificate do not cover: the binary list at k = 512.
+    for (name, key, protocol, n, w, lam) in [
+        ("Active", "MdocRate7Active", "Current", 2443, 867, 372),
+        ("Binary", "MdocRate7Binary", "Current", 2443, 865, 348),
+        ("Prime", "MdocRate7Prime", "Current", 2443, 863, 348),
+        (
+            "Binary512",
+            "StandaloneRate7Binary512",
+            "Standalone",
+            3584,
+            1311,
+            511,
+        ),
     ] {
         let output = formal.join(format!(
-            "lfzk-v2/LfzkV2/Current/Parameters/Rate7/{name}.lean"
+            "lfzk-v2/LfzkV2/{protocol}/Parameters/Rate7/{name}.lean"
         ));
         let source = fs::read_to_string(&output).unwrap();
         let start = source.find("theorem family_bound").unwrap();
@@ -253,17 +264,17 @@ fn main() {
                 .find("\nend ")
                 .unwrap_or(source.len() - start);
         let footer = format!(
-            "{}\nend LfzkV2.Current.FixedRate.Rate7.{name}\n",
+            "{}\nend LfzkV2.{protocol}.FixedRate.Rate7.{name}\n",
             &source[start..end]
         );
         emit_certificate(
             &root,
             key,
-            2443,
+            n,
             w,
             lam,
             parse_nats(&source, "coefficients"),
-            &format!("LfzkV2.Current.FixedRate.Rate7.{name}"),
+            &format!("LfzkV2.{protocol}.FixedRate.Rate7.{name}"),
             &output,
             "",
             ("coefficients", "valid", "count_eq"),

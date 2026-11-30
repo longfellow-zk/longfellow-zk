@@ -39,6 +39,8 @@ import LfzkV2.Standalone.Messages
 import LfzkV2.Standalone.Opening
 import LfzkV2.Standalone.OpeningBody
 import LfzkV2.Standalone.PacketReplay
+import LfzkV2.Standalone.Parameters.Rate7
+import LfzkV2.Standalone.Parameters.Rate7.Binary512
 import LfzkV2.Standalone.ProofBodyCodec
 import LfzkV2.Standalone.ProofOutput
 import LfzkV2.Standalone.Protocol.ExecutionSampler

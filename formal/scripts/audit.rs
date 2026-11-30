@@ -889,6 +889,7 @@ fn check_hahn_certificate_sources() {
         ("MdocRate7Active", 25, false),
         ("MdocRate7Binary", 13, false),
         ("MdocRate7Prime", 15, false),
+        ("StandaloneRate7Binary512", 7, false),
         ("Benchmark2109", 23, false),
         ("Benchmark2119", 21, false),
         ("Benchmark2129", 19, false),
