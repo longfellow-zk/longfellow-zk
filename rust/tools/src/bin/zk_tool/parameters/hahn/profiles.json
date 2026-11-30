@@ -287,5 +287,116 @@
     "prime_cutoff": 863,
     "prime_list": 451457457136012100305,
     "certificate": "MdocJointProfile.profile"
-  }
+  },
+  "standalone": [
+    {
+      "name": "Standalone512",
+      "k": 512,
+      "s": 18,
+      "n": 3584,
+      "t": 87,
+      "active_cutoff": 1301,
+      "active_list": 784573465925695847172202806496161,
+      "active_certificate": "Hash",
+      "binary_cutoff": 1311,
+      "binary_list": 1371807133725,
+      "binary_certificate": {
+        "coefficients": [
+          281657545991590013691559766347324654813413741715293937838835238055066562255503337482482137600,
+          37935456515185715140854547336085541208289003057297612829714042264335509884094234045562641275,
+          1007044144986293695648330670289463994617953096183488733846177733098932094037772668477184000,
+          38434945603875665570427494649243019170659457041496138253630247530739863388860357378624000,
+          731384304080467989107605990181943956752962928684556440148321113558298417459061710579712,
+          21153881785026751807719319391823454879586163253123036037859538285881729931133031955200,
+          230596652867865810646362430997468981096133870452562121971714666659067555074697126912,
+          5218423875637951144218016816710354516333455389619541778107285242280022753525689600
+        ]
+      },
+      "certificate": "LfzkV2.Standalone.FixedRate.Rate7.profile512"
+    },
+    {
+      "name": "Standalone768",
+      "k": 768,
+      "s": 26,
+      "n": 5376,
+      "t": 94,
+      "active_cutoff": 2099,
+      "active_list": 2408,
+      "active_certificate": "johnson",
+      "binary_cutoff": 2031,
+      "binary_list": 4330,
+      "binary_certificate": "johnson",
+      "certificate": "LfzkV2.Standalone.FixedRate.Rate7.profile768"
+    },
+    {
+      "name": "Standalone896",
+      "k": 896,
+      "s": 31,
+      "n": 6272,
+      "t": 94,
+      "active_cutoff": 2450,
+      "active_list": 47776,
+      "active_certificate": "johnson",
+      "binary_cutoff": 2370,
+      "binary_list": 2673,
+      "binary_certificate": "johnson",
+      "certificate": "LfzkV2.Standalone.FixedRate.Rate7.profile896"
+    },
+    {
+      "name": "Standalone1024",
+      "k": 1024,
+      "s": 35,
+      "n": 7168,
+      "t": 94,
+      "active_cutoff": 2800,
+      "active_list": 2276,
+      "active_certificate": "johnson",
+      "binary_cutoff": 2708,
+      "binary_list": 30195,
+      "binary_certificate": "johnson",
+      "certificate": "LfzkV2.Standalone.FixedRate.Rate7.profile1024"
+    },
+    {
+      "name": "Standalone1152",
+      "k": 1152,
+      "s": 39,
+      "n": 8064,
+      "t": 95,
+      "active_cutoff": 3149,
+      "active_list": 2792,
+      "active_certificate": "johnson",
+      "binary_cutoff": 3047,
+      "binary_list": 6007,
+      "binary_certificate": "johnson",
+      "certificate": "LfzkV2.Standalone.FixedRate.Rate7.profile1152"
+    },
+    {
+      "name": "Standalone1408",
+      "k": 1408,
+      "s": 48,
+      "n": 9856,
+      "t": 95,
+      "active_cutoff": 3849,
+      "active_list": 18752,
+      "active_certificate": "johnson",
+      "binary_cutoff": 3724,
+      "binary_list": 29128,
+      "binary_certificate": "johnson",
+      "certificate": "LfzkV2.Standalone.FixedRate.Rate7.profile1408"
+    },
+    {
+      "name": "Standalone1536",
+      "k": 1536,
+      "s": 52,
+      "n": 10752,
+      "t": 95,
+      "active_cutoff": 4198,
+      "active_list": 40701,
+      "active_certificate": "johnson",
+      "binary_cutoff": 4063,
+      "binary_list": 7448,
+      "binary_certificate": "johnson",
+      "certificate": "LfzkV2.Standalone.FixedRate.Rate7.profile1536"
+    }
+  ]
 }

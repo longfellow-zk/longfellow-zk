@@ -34,8 +34,8 @@ use crate::{
 };
 
 /// The lake targets the numeric checks import: the universal Hahn
-/// certificates, the Polygero bridge and mdoc joint profile, and the rate-7
-/// certificate behind the joint profile.
+/// certificates, the Polygero bridge and mdoc joint profile, the rate-7
+/// certificate behind the joint profile, and the standalone certificates.
 const CERTIFICATE_TARGETS: &[&str] = &[
     "RuntimeHahn",
     "RustPolygeroProfiles",
@@ -45,6 +45,8 @@ const CERTIFICATE_TARGETS: &[&str] = &[
     "+LfzkV2.Current.Parameters.Rate7.Active",
     "+LfzkV2.Current.Parameters.Rate7.Binary",
     "+LfzkV2.Current.Parameters.Rate7.Prime",
+    "+LfzkV2.Standalone.Parameters.Rate7",
+    "+LfzkV2.Standalone.Parameters.Rate7.Binary512",
 ];
 
 type Environment = BTreeMap<String, String>;
@@ -183,8 +185,44 @@ pub(crate) fn certify(args: &Args) -> Result<()> {
         )?,
     )?;
     check_generated(&catalog, &env, "MdocJointCatalog.lean")?;
-    println!("Lean checked: universal packing bounds, production joint mdoc certificate, concrete FS bridge and axiom audits");
+    let standalone = temp.path.join("StandaloneCatalog.lean");
+    fs::write(&standalone, standalone_source(&production.standalone)?)?;
+    check_generated(&standalone, &env, "StandaloneCatalog.lean")?;
+    println!("Lean checked: universal packing bounds, production joint mdoc certificate, {} standalone certificates, concrete FS bridge and axiom audits", production.standalone.len());
     Ok(())
+}
+
+/// Bind every standalone manifest row to its Lean certificate: the same
+/// dimensions, cutoffs and list caps, with only the standard axioms.
+fn standalone_source(rows: &[serde_json::Value]) -> Result<String> {
+    use std::fmt::Write;
+    let mut body = String::from("import LfzkV2.Standalone.Parameters.Rate7\n");
+    let mut names = Vec::new();
+    for row in rows {
+        let name = row["certificate"]
+            .as_str()
+            .ok_or("missing standalone certificate")?;
+        for (key, field) in [
+            ("k", "k"),
+            ("s", "s"),
+            ("n", "n"),
+            ("t", "t"),
+            ("active_cutoff", "activeCutoff"),
+            ("active_list", "activeList"),
+            ("binary_cutoff", "binaryCutoff"),
+            ("binary_list", "binaryList"),
+        ] {
+            let value = profiles::integer(&row[key])?;
+            writeln!(
+                &mut body,
+                "example : {name}.{field} = {value} := by decide +kernel"
+            )?;
+        }
+        writeln!(&mut body, "example : {name}.rate = 7 := by decide +kernel")?;
+        names.push(format!("``{name}"));
+    }
+    writeln!(&mut body,"open Lean Elab Command\nrun_cmd do\n  for endpoint in #[{}] do\n    for ax in ← collectAxioms endpoint do\n      unless #[``propext,``Classical.choice,``Quot.sound].contains ax do\n        throwError \"Unexpected axiom in standalone certificate {{endpoint}}: {{ax}}\"", names.join(","))?;
+    Ok(body)
 }
 
 fn choices(p: PolygeroConfig) -> BTreeSet<(usize, usize)> {
