@@ -376,7 +376,9 @@ do not participate in the trusted Lean proof chain.
 ## Import and abstraction boundaries
 
 The current runtime endpoints import `Joint.Pair.Basic`, containing the two-field
-family and coordinate equivalences. Compiled-side replay adapters are separate
+family and coordinate equivalences. `Joint.Single.Basic` gives the one-field
+family with the same equivalences, for the standalone protocol; no current
+endpoint imports it. Compiled-side replay adapters are separate
 modules. Runtime prefix predicates live in `Current.BackendPrefix`;
 the honest-payload lemma lives in `Current.ZeroKnowledge.BackendPrefix`.
 Exact finite-distribution lemmas are shared through `Bcs.SameDistribution`, with
