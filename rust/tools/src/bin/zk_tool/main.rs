@@ -20,6 +20,7 @@ mod generate;
 mod lean;
 mod next_size;
 mod profiles;
+mod standalone;
 use cli::{require, root, Args, Result};
 
 fn run() -> Result<()> {
@@ -35,10 +36,11 @@ fn run() -> Result<()> {
                 profiles::Protocol::parse(args.one("--protocol")?.ok_or("missing --protocol")?)?;
             let checked = profiles::audit(protocol)?;
             println!(
-                "{} {} profiles: exact budgets passed; {} universal Hahn manifests and the joint mdoc budget.",
+                "{} {} profiles: exact budgets passed; {} universal Hahn manifests, the joint mdoc budget and {} standalone certificates.",
                 checked.profiles.len(),
                 protocol.name(),
-                checked.hahn.len()
+                checked.hahn.len(),
+                checked.standalone.len()
             );
             if let Some(project) = args.path("--check-lean")? {
                 lean::check_profiles(protocol, &checked, &project, &args)?;

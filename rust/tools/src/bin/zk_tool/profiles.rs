@@ -27,7 +27,7 @@ use serde_json::Value;
 use crate::{
     catalog as gero,
     exact::{choose, evaluate, pow2, Q},
-    require, root, Result,
+    require, root, standalone, Result,
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -56,13 +56,14 @@ pub(crate) struct Audit {
     pub profiles: Vec<PolygeroConfig>,
     pub hahn: BTreeMap<PolygeroConfig, Value>,
     pub joint: Value,
+    pub standalone: Vec<Value>,
 }
 
 pub(crate) fn integer(value: &Value) -> Result<BigInt> {
     require(value.is_number(), "expected a JSON integer")?;
     Ok(BigInt::from_str(&value.to_string()).map_err(|_| "expected an exact JSON integer")?)
 }
-fn small(row: &Value, name: &str) -> Result<usize> {
+pub(crate) fn small(row: &Value, name: &str) -> Result<usize> {
     Ok(row[name]
         .as_u64()
         .ok_or_else(|| format!("invalid {name}"))?
@@ -127,14 +128,19 @@ fn gram_diagonal(n: usize, w: usize, degree: usize) -> Q {
     })
 }
 
-/// Reconstruct the packing polynomial independently and check its signs and list cap.
-fn verify_polynomial(row: &Value, n: usize, w: usize, lambda: usize, count: &BigInt) -> Result<()> {
-    let weights: Vec<_> = row["coefficients"]
+/// The Hahn weights of a certificate record.
+fn hahn_weights(row: &Value) -> Result<Vec<BigInt>> {
+    row["coefficients"]
         .as_array()
         .ok_or("missing coefficients")?
         .iter()
         .map(integer)
-        .collect::<Result<_>>()?;
+        .collect()
+}
+
+/// Reconstruct the packing polynomial of nonnegative Hahn weights with the
+/// independent recurrence.
+fn packing_polynomial(weights: &[BigInt], n: usize, w: usize) -> Result<Vec<Q>> {
     require(
         !weights.is_empty()
             && weights.len() <= w + 1
@@ -153,6 +159,31 @@ fn verify_polynomial(row: &Value, n: usize, w: usize, lambda: usize, count: &Big
             polynomial[i] = polynomial[i].add(&scale.mul(coefficient));
         }
     }
+    Ok(polynomial)
+}
+
+/// The list cap a packing polynomial certifies: it must be nonpositive at
+/// every overlap up to `lambda`.
+fn certified_cap(polynomial: &[Q], w: usize, lambda: usize, weight: &BigInt) -> Result<BigInt> {
+    require(
+        (0..=lambda).all(|x| evaluate(polynomial, x) <= Q::int(0)),
+        "positive overlap polynomial",
+    )?;
+    Ok(evaluate(polynomial, w).div(&Q::int(weight.clone())).floor())
+}
+
+/// The list cap of Hahn weights for `w`-subsets of `n` points meeting
+/// pairwise in at most `lambda`.
+pub(crate) fn hahn_cap(row: &Value, n: usize, w: usize, lambda: usize) -> Result<BigInt> {
+    require(lambda < w && w <= n / 2, "invalid Hahn weight/overlap")?;
+    let weights = hahn_weights(row)?;
+    certified_cap(&packing_polynomial(&weights, n, w)?, w, lambda, &weights[0])
+}
+
+/// Reconstruct the packing polynomial independently and check its signs and list cap.
+fn verify_polynomial(row: &Value, n: usize, w: usize, lambda: usize, count: &BigInt) -> Result<()> {
+    let weights = hahn_weights(row)?;
+    let polynomial = packing_polynomial(&weights, n, w)?;
     let expected: Vec<_> = row["polynomial"]
         .as_array()
         .ok_or("missing polynomial")?
@@ -164,14 +195,7 @@ fn verify_polynomial(row: &Value, n: usize, w: usize, lambda: usize, count: &Big
         "Hahn polynomial does not match independent recurrence",
     )?;
     require(
-        (0..=lambda).all(|x| evaluate(&polynomial, x) <= Q::int(0)),
-        "positive overlap polynomial",
-    )?;
-    require(
-        evaluate(&polynomial, w)
-            .div(&Q::int(weights[0].clone()))
-            .floor()
-            == *count,
+        certified_cap(&polynomial, w, lambda, &weights[0])? == *count,
         "incorrect list-size bound",
     )?;
     Ok(())
@@ -455,6 +479,7 @@ pub(crate) fn audit(protocol: Protocol) -> Result<Audit> {
     let joint = joint_manifest()?;
     let joint_geometry = check_joint(&joint)?;
     let rows = manifest()?;
+    let standalone = standalone::audit(&rows)?;
     let mut hahn = BTreeMap::new();
     let names: BTreeSet<_> = rows
         .iter()
@@ -507,6 +532,7 @@ pub(crate) fn audit(protocol: Protocol) -> Result<Audit> {
         profiles,
         hahn,
         joint,
+        standalone,
     })
 }
 
