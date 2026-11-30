@@ -199,7 +199,7 @@ theorem point_ext {roles : List Role} (initial : Digest)
           cases hhistory
           rfl
 
-private theorem next_parent (body : Body) (block : Block capacity Fresh) (link : Digest)
+theorem next_parent (body : Body) (block : Block capacity Fresh) (link : Digest)
     {roles : List Role} (point : Input roles Key (Block capacity Fresh) Digest Body)
     (hr : point.rank < roles.length) : (next body block link point).parent = some point := by
   cases point with
@@ -218,7 +218,7 @@ private theorem next_parent (body : Body) (block : Block capacity Fresh) (link :
             erw [Fin.lastCases_castSucc]
             rfl
 
-private theorem next_claimed (body : Body) (block : Block capacity Fresh) (link initial : Digest)
+theorem next_claimed (body : Body) (block : Block capacity Fresh) (link initial : Digest)
     {roles : List Role} (point : Input roles Key (Block capacity Fresh) Digest Body)
     (hr : point.rank < roles.length) : Input.claimed initial (next body block link point) = link := by
   cases point with
@@ -331,7 +331,7 @@ theorem embed_valueAt_terminalBody (bodyCodec : WholeCodec Body)
     reindex h (next body block link point) = next body block link (reindex h point) := by cases h; rfl
 
 
-private theorem parent_zero {roles : List Role} (point : Input roles Key (Block capacity Fresh) Digest Body)
+theorem parent_zero {roles : List Role} (point : Input roles Key (Block capacity Fresh) Digest Body)
     (hr : point.rank = 0) : point.parent = none := by
   cases point with
   | round i history block =>
@@ -345,7 +345,7 @@ private theorem parent_zero {roles : List Role} (point : Input roles Key (Block 
       | nil => rfl
       | cons role tail => simp at hr
 
-private theorem claimed_zero (initial : Digest) {roles : List Role}
+theorem claimed_zero (initial : Digest) {roles : List Role}
     (point : Input roles Key (Block capacity Fresh) Digest Body) (hr : point.rank = 0) :
     Input.claimed initial point = initial := by
   cases point with
@@ -360,7 +360,7 @@ private theorem claimed_zero (initial : Digest) {roles : List Role}
       | nil => rfl
       | cons role tail => simp at hr
 
-private theorem block_none {roles : List Role} (point : Input roles Key (Block capacity Fresh) Digest Body)
+theorem block_none {roles : List Role} (point : Input roles Key (Block capacity Fresh) Digest Body)
     (hr : point.rank = roles.length) : point.block = none := by
   cases point with
   | round i history block =>
