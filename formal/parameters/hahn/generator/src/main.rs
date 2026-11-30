@@ -238,13 +238,69 @@ fn main() {
             footer,
         );
     }
-    // The mdoc joint rate-7 profile, and the one list of the standalone
-    // (one-field) rate-7 profiles that the Johnson count and the `Hash`
-    // certificate do not cover: the binary list at k = 512.
+    // The mdoc joint rate-7 profile, and the lists of the standalone
+    // (one-field) rate-7 profiles that neither the Johnson count nor the
+    // `Hash` and `Signature` certificates cover.
     for (name, key, protocol, n, w, lam) in [
         ("Active", "MdocRate7Active", "Current", 2443, 867, 372),
         ("Binary", "MdocRate7Binary", "Current", 2443, 865, 348),
         ("Prime", "MdocRate7Prime", "Current", 2443, 863, 348),
+        (
+            "Active192",
+            "StandaloneRate7Active192",
+            "Standalone",
+            1344,
+            514,
+            205,
+        ),
+        (
+            "Binary192",
+            "StandaloneRate7Binary192",
+            "Standalone",
+            1344,
+            506,
+            191,
+        ),
+        (
+            "Active224",
+            "StandaloneRate7Active224",
+            "Standalone",
+            1568,
+            601,
+            239,
+        ),
+        (
+            "Active256",
+            "StandaloneRate7Active256",
+            "Standalone",
+            1792,
+            690,
+            273,
+        ),
+        (
+            "Active288",
+            "StandaloneRate7Active288",
+            "Standalone",
+            2016,
+            782,
+            307,
+        ),
+        (
+            "Active320",
+            "StandaloneRate7Active320",
+            "Standalone",
+            2240,
+            865,
+            341,
+        ),
+        (
+            "Binary416",
+            "StandaloneRate7Binary416",
+            "Standalone",
+            2912,
+            1058,
+            415,
+        ),
         (
             "Binary512",
             "StandaloneRate7Binary512",

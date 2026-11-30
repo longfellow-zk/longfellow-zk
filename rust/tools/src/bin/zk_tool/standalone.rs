@@ -19,8 +19,9 @@
 //! for every `LfzkV2.Standalone.CertifiedProfile`: a rate-7 catalog profile
 //! with an active and a binary agreement cutoff, a certified list cap at each,
 //! and one-field budgets of at most 2/(2^128-1). The manifest's `standalone`
-//! rows record these choices; this module checks every budget exactly, and
-//! `certify-hahn` binds each row to its Lean certificate.
+//! rows record these choices for every `RATE7_PROFILES` entry; this module
+//! checks every budget exactly, and `certify-hahn` binds each row to its Lean
+//! certificate.
 use std::collections::BTreeSet;
 
 use longfellow_zk::runtime::v2::proto::polygero::PolygeroConfig;
@@ -171,7 +172,8 @@ pub(crate) fn check(row: &Value, universal: &[Value]) -> Result<PolygeroConfig> 
 }
 
 /// Check every standalone row against the universal Hahn manifest; each
-/// profile and each Lean certificate appears once.
+/// profile and each Lean certificate appears once, and every rate-7 catalog
+/// profile has a row.
 pub(crate) fn audit(universal: &[Value]) -> Result<Vec<Value>> {
     let rows = manifest()?;
     let mut profiles = BTreeSet::new();
@@ -191,6 +193,10 @@ pub(crate) fn audit(universal: &[Value]) -> Result<Vec<Value>> {
             "duplicate standalone profile",
         )?;
     }
+    require(
+        profiles.len() == RATE7_PROFILES.len(),
+        "a rate-7 catalog profile has no standalone certificate",
+    )?;
     Ok(rows)
 }
 

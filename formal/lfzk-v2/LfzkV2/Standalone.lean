@@ -40,6 +40,13 @@ import LfzkV2.Standalone.Opening
 import LfzkV2.Standalone.OpeningBody
 import LfzkV2.Standalone.PacketReplay
 import LfzkV2.Standalone.Parameters.Rate7
+import LfzkV2.Standalone.Parameters.Rate7.Active192
+import LfzkV2.Standalone.Parameters.Rate7.Active224
+import LfzkV2.Standalone.Parameters.Rate7.Active256
+import LfzkV2.Standalone.Parameters.Rate7.Active288
+import LfzkV2.Standalone.Parameters.Rate7.Active320
+import LfzkV2.Standalone.Parameters.Rate7.Binary192
+import LfzkV2.Standalone.Parameters.Rate7.Binary416
 import LfzkV2.Standalone.Parameters.Rate7.Binary512
 import LfzkV2.Standalone.ProofBodyCodec
 import LfzkV2.Standalone.ProofOutput

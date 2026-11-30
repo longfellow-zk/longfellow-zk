@@ -17,10 +17,20 @@ fn rejects(k: usize, change: impl FnOnce(&mut Value)) -> bool {
 }
 
 #[test]
-fn manifest_checks_and_covers_its_profiles() {
+fn manifest_checks_and_covers_the_catalog() {
     let rows = audit(&universal()).unwrap();
     let ks: Vec<_> = rows.iter().map(|row| small(row, "k").unwrap()).collect();
-    assert_eq!(ks, [512, 768, 896, 1024, 1152, 1408, 1536]);
+    let catalog: Vec<_> = RATE7_PROFILES.iter().map(|p| p.0).collect();
+    assert_eq!(ks, catalog);
+}
+#[test]
+fn hahn_lists_of_small_profiles_check() {
+    // Both lists of k = 192 carry Hahn weights; the binary list of k = 416
+    // has its own certificate next to the universal `Signature` one.
+    for k in [192, 416] {
+        assert!(!rejects(k, |_| ()));
+        assert!(rejects(k, |r| r["binary_list"] = Value::from(2)));
+    }
 }
 #[test]
 fn johnson_matches_the_lean_list_bound() {

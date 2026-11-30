@@ -379,14 +379,14 @@ for every `Standalone.CertifiedProfile`.
   basis element at the packing pivot.
 - **Profiles.**
   [`Standalone.Parameters.Rate7`](lfzk-v2/LfzkV2/Standalone/Parameters/Rate7.lean)
-  certifies the rate-1/7 catalog entries `k = 512, 768, 896, 1024, 1152,
-  1408, 1536` (`n = 7k`, `s` and `t` from `zk_tool`'s `RATE7_PROFILES`) and
-  proves the two numerical ZK premises for each. From `k = 768` on, the
-  Johnson count bounds both lists; at `k = 512` the active list uses the
-  `Hash` certificate and the binary list its own Hahn certificate.
-  `zk_tool`'s `standalone` manifest records the same cutoffs and caps;
-  `check-profiles` checks every budget exactly and `certify-hahn` binds each
-  row to its Lean certificate.
+  certifies every entry of `zk_tool`'s `RATE7_PROFILES` (`k = 192` to
+  `1536`, `n = 7k`) and proves the two numerical ZK premises for each. Where
+  the least cutoff above the Johnson radius fits the opening budget, the
+  Johnson count bounds a list; the other lists use the `Hash` and `Signature`
+  certificates (the active lists at `k = 512` and `416`) or Hahn certificates
+  of their own. `zk_tool`'s `standalone` manifest records the same cutoffs
+  and caps for every catalog profile; `check-profiles` checks every budget
+  exactly and `certify-hahn` binds each row to its Lean certificate.
 - **Tests.**
   [`Standalone.Tests.TaggedFormat`](lfzk-v2/LfzkV2/Standalone/Tests/TaggedFormat.lean)
   reads the `binary_zk_comparison` transcript, nodes 0 to 9, with the

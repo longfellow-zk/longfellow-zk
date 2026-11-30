@@ -244,8 +244,8 @@ limits, which bound the elaborator's search and not what the kernel accepts:
 
 - `maxHeartbeats 0` with `maxRecDepth 100000` in the parameter certificates
   `LfzkV2.Current.Parameters.Rate7` and its `Active`, `Binary` and `Prime`
-  modules and `LfzkV2.Standalone.Parameters.Rate7` and its `Binary512`
-  module, which evaluate certificate tables, as do the certificate modules
+  modules and `LfzkV2.Standalone.Parameters.Rate7` and its `Active` and
+  `Binary` modules, which evaluate certificate tables, as do the certificate modules
   under `parameters/` and `polygero/Benchmarks/`;
 - file-wide `maxHeartbeats` in `LfzkV2.Current.ZeroKnowledge`:
   1400000 in `CompleteFrontendSetup`; 1000000 in `FrontendSimulationParsed`,
@@ -311,7 +311,7 @@ is claimed. V1 proofs and generic paper-facing component theorems are preserved.
 | Current V2 completeness | [`Mdoc.Completeness.accepts`](lfzk-v2/LfzkV2/Current/Mdoc/Completeness.lean) | The honest prover returns an accepted proof whenever every boundary samples. |
 | Standalone V2 extraction soundness | [`Standalone.Extraction.ratio_le`](lfzk-v2/LfzkV2/Standalone/Extraction.lean) | One-field proof at a fixed setup and any certified profile: `2Q/(2^128-1)` plus the hash correction. |
 | Standalone V2 statistical zero knowledge | [`Standalone.ZeroKnowledge.statClose`](lfzk-v2/LfzkV2/Standalone/ZeroKnowledge.lean) | Complete standalone runtime view, error `(Qpre+Qpost)/2^256`. |
-| Standalone profiles | [`Standalone.Parameters.Rate7`](lfzk-v2/LfzkV2/Standalone/Parameters/Rate7.lean) | Seven rate-1/7 catalog profiles, with the zero-knowledge endpoint's numerical premises. |
+| Standalone profiles | [`Standalone.Parameters.Rate7`](lfzk-v2/LfzkV2/Standalone/Parameters/Rate7.lean) | Every rate-1/7 catalog profile, with the zero-knowledge endpoint's numerical premises. |
 | Deployed reader corollaries | [`Mdoc.Rust`](lfzk-v2/LfzkV2/Current/Mdoc/Rust.lean) | The four endpoints at the Rust challenge reader, with no reader premise; completeness fails with probability at most `2^-128`. |
 | Premise inhabitation | [`Tests.MdocInstance`](lfzk-v2/LfzkV2/Current/Tests/MdocInstance.lean), [`Tests.MdocPrivacyInstance`](lfzk-v2/LfzkV2/Current/Tests/MdocPrivacyInstance.lean) | Every premise of the deployed corollaries holds for a toy instance, with positive reader fibers. |
 | V1 knowledge soundness | [`V7Soundness125.annotated_fs_knowledge_soundness_125`](lfzk-v1/LfzkV1/V7Soundness125.lean) | Annotated v7 ideal-oracle model. Acceptance at the replayed MAC multiplier with failed extraction has probability at most `(N + tA) / 2^125` for positive budgets and `33628000 / 2^256` at zero. |
