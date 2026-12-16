@@ -238,13 +238,80 @@ fn main() {
             footer,
         );
     }
-    for (name, key, w, lam) in [
-        ("Active", "MdocRate7Active", 867, 372),
-        ("Binary", "MdocRate7Binary", 865, 348),
-        ("Prime", "MdocRate7Prime", 863, 348),
+    // The mdoc joint rate-7 profile, and the lists of the standalone
+    // (one-field) rate-7 profiles that neither the Johnson count nor the
+    // `Hash` and `Signature` certificates cover.
+    for (name, key, protocol, n, w, lam) in [
+        ("Active", "MdocRate7Active", "Current", 2443, 867, 372),
+        ("Binary", "MdocRate7Binary", "Current", 2443, 865, 348),
+        ("Prime", "MdocRate7Prime", "Current", 2443, 863, 348),
+        (
+            "Active192",
+            "StandaloneRate7Active192",
+            "Standalone",
+            1344,
+            514,
+            205,
+        ),
+        (
+            "Binary192",
+            "StandaloneRate7Binary192",
+            "Standalone",
+            1344,
+            506,
+            191,
+        ),
+        (
+            "Active224",
+            "StandaloneRate7Active224",
+            "Standalone",
+            1568,
+            601,
+            239,
+        ),
+        (
+            "Active256",
+            "StandaloneRate7Active256",
+            "Standalone",
+            1792,
+            690,
+            273,
+        ),
+        (
+            "Active288",
+            "StandaloneRate7Active288",
+            "Standalone",
+            2016,
+            782,
+            307,
+        ),
+        (
+            "Active320",
+            "StandaloneRate7Active320",
+            "Standalone",
+            2240,
+            865,
+            341,
+        ),
+        (
+            "Binary416",
+            "StandaloneRate7Binary416",
+            "Standalone",
+            2912,
+            1058,
+            415,
+        ),
+        (
+            "Binary512",
+            "StandaloneRate7Binary512",
+            "Standalone",
+            3584,
+            1311,
+            511,
+        ),
     ] {
         let output = formal.join(format!(
-            "lfzk-v2/LfzkV2/Current/Parameters/Rate7/{name}.lean"
+            "lfzk-v2/LfzkV2/{protocol}/Parameters/Rate7/{name}.lean"
         ));
         let source = fs::read_to_string(&output).unwrap();
         let start = source.find("theorem family_bound").unwrap();
@@ -253,17 +320,17 @@ fn main() {
                 .find("\nend ")
                 .unwrap_or(source.len() - start);
         let footer = format!(
-            "{}\nend LfzkV2.Current.FixedRate.Rate7.{name}\n",
+            "{}\nend LfzkV2.{protocol}.FixedRate.Rate7.{name}\n",
             &source[start..end]
         );
         emit_certificate(
             &root,
             key,
-            2443,
+            n,
             w,
             lam,
             parse_nats(&source, "coefficients"),
-            &format!("LfzkV2.Current.FixedRate.Rate7.{name}"),
+            &format!("LfzkV2.{protocol}.FixedRate.Rate7.{name}"),
             &output,
             "",
             ("coefficients", "valid", "count_eq"),

@@ -7,7 +7,7 @@ This is a syntax fact and does not require collision resistance. -/
 namespace LfzkV2.Current.StrandMerkleDomains
 open TranscriptV2
 
-private theorem input_ne_merkleHead (input : Strand.Input) (raw : Bytes)
+theorem input_ne_merkleHead (input : Strand.Input) (raw : Bytes)
     (head : raw.head? = some (112 : Framing.Byte)) : input.encode ≠ raw := by
   intro same
   have first := (congrArg List.head? same).trans head
