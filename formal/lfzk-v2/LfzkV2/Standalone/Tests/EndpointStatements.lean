@@ -21,7 +21,7 @@ open LfzkV2.Current.Tests.EndpointStatements (fingerprint)
 /-- Reviewed statement fingerprints. Update a value only after reviewing the
 statement change it reflects. -/
 def pinned : List (Name × UInt64) := [
-  (``Standalone.Extraction.ratio_le, 17056604472201550742),
+  (``Standalone.Extraction.ratio_le, 4815005061740328788),
   (``Standalone.RuntimeSoundness.linear_ratio_le, 14569407818316207767),
   (``Standalone.ZeroKnowledge.statClose, 15157183172643020893),
   (``Standalone.ZeroKnowledge.statClose_at_query_budget, 8550576972054578214)]
@@ -31,8 +31,9 @@ witness premise, and the profile and runtime it is stated for. -/
 def required : List (Name × List Name) := [
   (``Standalone.Extraction.ratio_le,
     [``Standalone.Extraction.event, ``Standalone.Extraction.Valid, ``Standalone.Extraction.extract,
-      ``Standalone.Extraction.rowTrace, ``Standalone.Soundness.Runtime.traceRecover,
-      ``Current.StrandRowTrace.oracle, ``Current.StrandRowTrace.ofLog,
+      ``Standalone.Extraction.trace, ``Standalone.Soundness.Runtime.verifierReplay,
+      ``Standalone.Soundness.Runtime.traceRecover, ``Standalone.Soundness.Runtime.traceOracle,
+      ``Merkle.QueryTable.answer,
       ``Current.StrandCutObservation.logCut, ``Standalone.Application.StatementData.recover,
       ``RecursivePolygero.scanRecoverAt, ``Standalone.Runtime, ``Standalone.CertifiedProfile]),
   (``Standalone.RuntimeSoundness.linear_ratio_le,
@@ -75,7 +76,7 @@ def listDecoding : List Name := [
 /-- What the extractor must not reach, since it takes no oracle: the oracle,
 raw inputs and event of the soundness experiment, the raw SHA table, the
 verifier's replay, decoding and decision on an observation, and the
-experiment's row trace. -/
+experiment's trace, which the extractor receives only as data. -/
 def straightLine : List Name := [
   ``Standalone.RuntimeSoundness.Raw, ``Standalone.RuntimeSoundness.oracle,
   ``Standalone.RuntimeSoundness.event, ``Standalone.Extraction.event,
@@ -86,7 +87,7 @@ def straightLine : List Name := [
   ``Current.Protocol.Observation.decoded, ``Current.Protocol.Observation.decision,
   ``Standalone.Protocol.Observation.decoded,
   ``Standalone.Soundness.Runtime.viewAuthentication, ``Standalone.Soundness.Runtime.viewRecover,
-  ``Standalone.Extraction.rowTrace]
+  ``Standalone.Soundness.Runtime.verifierReplay, ``Standalone.Extraction.trace]
 
 run_cmd do
   let env ← getEnv

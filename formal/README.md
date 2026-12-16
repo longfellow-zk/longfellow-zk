@@ -363,7 +363,13 @@ for every `Standalone.CertifiedProfile`.
 
   where `r` counts the transcript boundaries and `n` the columns. The
   extractor `Standalone.Extraction.extract` takes no oracle and decodes
-  uniquely from the transcript, as the mdoc extractor does.
+  uniquely from the transcript, as the mdoc extractor does. It reads the raw
+  trace through verification (`Standalone.Extraction.trace`): every SHA
+  input with its answer, the adversary's queries followed by the verifier's,
+  each answer taken at its first occurrence. Verification queries every PRF
+  word that decoding reads, and outside the hash exception the adversary
+  queried the proof's root node, which ends the commitment cut before any
+  verifier query (`Soundness.Runtime.traceRecover_eq`).
   [`Standalone.RuntimeSoundness.linear_ratio_le`](lfzk-v2/LfzkV2/Standalone/RuntimeSoundness.lean)
   is the same bound for the runtime failure event.
 - **Zero knowledge.**

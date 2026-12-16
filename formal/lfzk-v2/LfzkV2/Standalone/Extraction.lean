@@ -7,12 +7,12 @@ at the original commitment cut yields a witness that the trusted circuit
 accepts at the actual request's public bits.
 
 The extractor `extract` takes no oracle. It reads the public setup, the
-request and proof bytes the adversary submits, and the adversary's own row
-trace: in the wide-oracle model a node query returns the node's digest and
-its whole row of PRF words, so the trace is the adversary's own; over raw SHA
-the experiment computes the rows (`rowTrace`). From the trace it reads the
-commitment cut of the submitted context and every challenge, rebuilds the
-statement, and uniquely decodes the committed rows on the good columns
+request and proof bytes the adversary submits, and the raw trace through
+verification (`trace`): every SHA input with its answer, in order, the
+adversary's queries followed by the verifier's on the submission. From the
+trace it reads the commitment cut of the submitted context and, at its first
+occurrence, every answer that decoding needs; it rebuilds the statement and
+uniquely decodes the committed rows on the good columns
 (`Soundness.Runtime.traceRecover`). Outside the hash exception it returns what
 decoding the verifier's replay returns (`Soundness.Runtime.traceRecover_eq`). -/
 noncomputable section
@@ -58,11 +58,11 @@ def submitted (submission : RuntimeSoundness.Request S × Bytes) : S.protocol.Ou
 
 /-- The extractor. It takes no oracle: its arguments are the public setup
 and challenge reader, the request and proof bytes the adversary submits, and
-the adversary's own row trace. -/
+a raw trace of SHA inputs and answers. -/
 def extract {blocks : ℕ}
     (sample : (point : RuntimeSoundness.RoundPoint S) →
       Tree Strand.Word Digest (Option (RuntimeSoundness.RoundValue S point)) blocks)
-    (submission : RuntimeSoundness.Request S × Bytes) (trace : List StrandRowTrace.Entry) : Option (Witness S) :=
+    (submission : RuntimeSoundness.Request S × Bytes) (trace : List (Bytes × Digest)) : Option (Witness S) :=
   Soundness.Runtime.traceRecover S.protocol (Protocol.SamplerData.mk sample) (submitted S submission) trace
 
 variable {fuel blocks Q : ℕ}
@@ -76,24 +76,30 @@ local notation "prog" => (Protocol.Execution.Program.mk (RuntimeSoundness.progra
 local notation "Raw" => RuntimeSoundness.Raw S body fits sample
 local notation "SHA" G => RuntimeSoundness.oracle S body fits sample G
 
-/-- The adversary's row trace over raw SHA: its queries, in order, each with
-its digest and the row of PRF words that the wide oracle returns with it. -/
-def rowTrace (G : Raw → Digest) : List StrandRowTrace.Entry :=
-  StrandRowTrace.ofLog (SHA G) (body.run (SHA G)).2
+/-- The raw trace through verification: the adversary's SHA queries with
+their answers, in order, followed by the verifier's queries on the
+submission. -/
+def trace (G : Raw → Digest) : List (Bytes × Digest) :=
+  (body.run (SHA G)).2 ++
+    ((Soundness.Runtime.verifierReplay (E) D (submitted S (body.run (SHA G)).1)).run (SHA G)).2
 
 /-- Actual verifier acceptance, including parsing, tuple openings and the
-final seal, with the extractor, run on the adversary's submission and row
-trace, failing to produce a witness valid at the submitted request. -/
+final seal, with the extractor, run on the adversary's submission and the
+raw trace through verification, failing to produce a witness valid at the
+submitted request. -/
 def event (G : Raw → Digest) : Prop :=
   (ProofOutput.read (TaggedFormat.complete repr S.g) (body.run (SHA G)).1.2).isSome ∧
   Soundness.Runtime.verify S.protocol D (SHA G) (submitted S (body.run (SHA G)).1) = true ∧
-  ¬ ∃ w, extract S sample (body.run (SHA G)).1 (rowTrace S body fits sample G) = some w ∧
+  ¬ ∃ w, extract S sample (body.run (SHA G)).1 (trace S body fits sample G) = some w ∧
     Valid S (body.run (SHA G)).1.1 w
 
-/-- Outside the hash exception, the extractor run on the row trace returns
-what transcript-assisted decoding of the verifier's replay returns, so its
-failure is the replay's extraction failure; with the hash exception the
-failure is already counted. -/
+variable (bodyFits : S.fmt.bodyBound ≤ CanonicalPrefix.maxLength)
+
+include bodyFits in
+/-- Outside the hash exception, the extractor run on the raw trace through
+verification returns what transcript-assisted decoding of the verifier's
+replay returns, so its failure is the replay's extraction failure; with the
+hash exception the failure is already counted. -/
 theorem event_implies_failure (G : Raw → Digest) (bad : event S body fits sample G) :
     RuntimeSoundness.event S body fits sample G := by
   let view := Soundness.Runtime.rawObservation (E) fits D prog G
@@ -129,8 +135,10 @@ theorem event_implies_failure (G : Raw → Digest) (bad : event S body fits samp
   have cuts : ∀ key, view.cuts key =
       StrandCutObservation.logCut S.protocol.fmt.schema S.protocol.fmt.key key view.original.2 := fun key =>
     Soundness.OracleTransport.viewMap_cuts _ _ _ _ _ _ _ _ _ _ _ _ key
-  obtain ⟨decoded,found,same⟩ := Soundness.Runtime.traceRecover_eq (E) D view (SHA G) replayed sound cuts
-    accepted noHash
+  obtain ⟨decoded,found,same⟩ := Soundness.Runtime.traceRecover_eq (E) D bodyFits view (SHA G) replayed
+    sound cuts accepted noHash ((Soundness.Runtime.verifierReplay (E) D view.original.1).run (SHA G)).2
+    (Tree.trace_sound _ (SHA G))
+    (fun qa member => by rw [replayed] at member; exact member)
   refine ⟨decoded,found,?_⟩
   rintro ⟨w,extracted,truth⟩
   apply bad.2.2
@@ -138,11 +146,11 @@ theorem event_implies_failure (G : Raw → Digest) (bad : event S body fits samp
   rw [output] at valid
   refine ⟨w,?_,valid⟩
   change Soundness.Runtime.traceRecover (E) D (submitted S (body.run (SHA G)).1)
-    (StrandRowTrace.ofLog (SHA G) (body.run (SHA G)).2) = some w
+    ((body.run (SHA G)).2 ++
+      ((Soundness.Runtime.verifierReplay (E) D (submitted S (body.run (SHA G)).1)).run (SHA G)).2) = some w
   rw [← output,← trace,same]
   exact extracted
 
-variable (bodyFits : S.fmt.bodyBound ≤ CanonicalPrefix.maxLength)
 variable (fiber : RuntimeSoundness.RoundPoint S → ℕ)
 variable (uniform : ∀ point value,
   (Finset.univ.filter fun stream => ((sample point).run stream).1 = some value).card = fiber point)
@@ -157,7 +165,7 @@ correction. -/
 theorem ratio_le :
     density (event S body fits sample) ≤
       RuntimeSoundness.rate*Q + Soundness.Recovery.hashCorrection Q S.g.roles.length c.n :=
-  (density_mono (fun G bad => event_implies_failure S body fits sample G bad)).trans
+  (density_mono (fun G bad => event_implies_failure S body fits sample bodyFits G bad)).trans
     (RuntimeSoundness.linear_ratio_le S body fits sample bodyFits fiber uniform queries)
 
 end LfzkV2.Standalone.Extraction
