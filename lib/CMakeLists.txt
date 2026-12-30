@@ -91,6 +91,7 @@ add_subdirectory(circuits/tests/sha3)
 add_subdirectory(circuits/tests/base64)
 add_subdirectory(circuits/tests/jwt)
 add_subdirectory(circuits/tests/ripemd)
+add_subdirectory(circuits/tests/contrib/sha512)
 add_subdirectory(circuits/tests/pq/ml_dsa)
 
 # experimental mdoc stuff, not used in production
