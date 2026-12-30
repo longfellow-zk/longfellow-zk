@@ -16,6 +16,8 @@
 
 #include <stddef.h>
 
+#include <cstdint>
+
 #include "algebra/fp_p128.h"
 #include "circuits/logic/evaluation_backend.h"
 #include "circuits/logic/logic.h"
@@ -57,6 +59,40 @@ void test_bit_adder() {
 TEST(BitAdder, Fields) {
   test_bit_adder<GF2_128<>>();
   test_bit_adder<Fp128<>>();
+}
+
+// The carry out of a 64-bit sum does not fit in a uint64_t.
+template <class Field>
+void test_bit_adder_64() {
+  constexpr uint64_t kMax = ~static_cast<uint64_t>(0);
+  const Field F;
+
+  using EvalBackend = EvaluationBackend<Field>;
+  using Logic = Logic<Field, EvalBackend>;
+  using BV = typename Logic::v64;
+  for (uint64_t a : {uint64_t{0}, uint64_t{1}, uint64_t{1} << 63, kMax}) {
+    for (uint64_t b : {uint64_t{0}, uint64_t{1}, uint64_t{1} << 63, kMax}) {
+      uint64_t sum = a + b + kMax;
+      for (uint64_t delta : {uint64_t{0}, uint64_t{1}, uint64_t{2},
+                             uint64_t{1} << 32, uint64_t{1} << 63, kMax}) {
+        const EvalBackend ebk(F, /* panic_on_assertion_failure=*/false);
+        const Logic L(&ebk, F);
+        BV ea = L.template vbit<64>(a);
+        BV eb = L.template vbit<64>(b);
+        BV ec = L.template vbit<64>(kMax);
+        BV es = L.template vbit<64>(sum + delta);
+
+        BitAdder<Logic, 64> BA(L);
+        BA.assert_eqmod(es, BA.add({ea, eb, ec}), 3);
+        EXPECT_EQ(ebk.assertion_failed(), delta != 0);
+      }
+    }
+  }
+}
+
+TEST(BitAdder, Fields64) {
+  test_bit_adder_64<GF2_128<>>();
+  test_bit_adder_64<Fp128<>>();
 }
 
 }  // namespace

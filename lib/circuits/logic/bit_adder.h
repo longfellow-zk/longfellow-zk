@@ -68,10 +68,14 @@ class BitAdderAux<Logic, N, /*kCharacteristicTwo=*/false> {
 
   // assert that B = A + i*2^N for 0 <= i < k
   void assert_eqmod(const BV& a, const EltW& b, size_t k) const {
-    constexpr uint64_t uno = 1;
+    static_assert(N >= 1 && N <= 64);
+    // Compute 2^N in the field, because it does not fit in 64 bits for N = 64.
+    Elt two_n = l_.elt(static_cast<uint64_t>(1) << (N - 1));
+    two_n = l_.addf(two_n, two_n);
     EltW z = l_.sub(b, as_field_element(a));
-    EltW zz = l_.mul(
-        0, k, [&](size_t i) { return l_.sub(z, l_.konst((uno << N) * i)); });
+    EltW zz = l_.mul(0, k, [&](size_t i) {
+      return l_.sub(z, l_.konst(l_.mulf(two_n, l_.elt(i))));
+    });
     l_.assert0(zz);
   }
 };
